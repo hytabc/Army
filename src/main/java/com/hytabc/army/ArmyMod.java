@@ -6,7 +6,9 @@
 package com.hytabc.army;
 
 import com.hytabc.army.entity.ArmySoldier;
+import com.hytabc.army.entity.ArmyBuilding;
 import com.hytabc.army.item.CommandSealItem;
+import com.hytabc.army.item.MainCoreItem;
 import com.hytabc.army.proxy.CommonProxy;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -34,6 +36,10 @@ public final class ArmyMod {
         .setRegistryName(new ResourceLocation(MOD_ID, "command_seal"))
         .setTranslationKey(MOD_ID + ".command_seal")
         .setCreativeTab(CreativeTabs.TOOLS);
+    public static final Item MAIN_CORE = new MainCoreItem()
+        .setRegistryName(new ResourceLocation(MOD_ID, "main_core"))
+        .setTranslationKey(MOD_ID + ".main_core")
+        .setCreativeTab(CreativeTabs.TOOLS);
 
     private static final Logger LOGGER = LogManager.getLogger(MOD_NAME);
 
@@ -54,7 +60,9 @@ public final class ArmyMod {
         @SubscribeEvent
         public static void registerItems(RegistryEvent.Register<Item> event) {
             event.getRegistry().register(COMMAND_SEAL);
+            event.getRegistry().register(MAIN_CORE);
             LOGGER.info("Registered item {}", COMMAND_SEAL.getRegistryName());
+            LOGGER.info("Registered item {}", MAIN_CORE.getRegistryName());
         }
 
         @SubscribeEvent
@@ -65,8 +73,16 @@ public final class ArmyMod {
                 .name("army_soldier")
                 .tracker(64, 1, true)
                 .build();
+            EntityEntry building = EntityEntryBuilder.create()
+                .entity(ArmyBuilding.class)
+                .id(new ResourceLocation(MOD_ID, "building"), 2)
+                .name("army_building")
+                .tracker(64, 1, true)
+                .build();
             event.getRegistry().register(soldier);
+            event.getRegistry().register(building);
             LOGGER.info("Registered entity {}", soldier.getRegistryName());
+            LOGGER.info("Registered entity {}", building.getRegistryName());
         }
     }
 }
