@@ -2,7 +2,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 状态 | 【❌】P0-A 技术验证未完成，官方模板配置已查阅但 shell 网络无法获取源码/依赖 |
+| 状态 | 【❌】P0-A 技术验证未完成，执行沙箱无法解析外部域名，官方模板和依赖不可达 |
 | 产品依据 | [`../docs/PRD_微型自主军团.md`](../docs/PRD_微型自主军团.md) |
 | 仓库远端 | `git@github.com:hytabc/Army.git` |
 | 计划版本 | 1.0 |
@@ -142,7 +142,7 @@
 
 ## 当前阻塞
 
-2026-12-14 本机解析 GitHub 域名失败，无法从 shell 克隆官方模板或解析构建依赖。已通过官方网页查阅模板当前版本配置，但无法取得仓库源码、Gradle 9.8.1 或插件依赖。Java 25 与本地 Gradle 8.14.4 启动检查已完成。P0-A 模组构建链验证仍受网络限制，不手写 wrapper 或猜测依赖版本。
+2026-12-14 执行环境无法解析外部域名，无法从 shell 克隆官方模板或解析构建依赖。网页检索可查阅模板当前配置，但 shell 的 GitHub SSH、GitHub HTTPS 和 Maven Central HTTPS 均在 DNS 阶段失败。macOS `scutil --dns` 返回无 DNS 配置，代理设置为空，路由探测被运行权限拒绝。Java 25 与本地 Gradle 8.14.4 启动检查已完成。该限制由执行沙箱网络策略控制，仓库脚本不能修复，当前也没有可用代理地址。P0-A 模组构建链验证仍受阻，不手写 wrapper 或猜测依赖版本。
 
 ### A1 环境核查记录（2026-12-14）
 
@@ -150,6 +150,7 @@
 - Gradle：发现本机 Gradle `8.14.4` 分发包。直接使用默认 `GRADLE_USER_HOME` 会因沙箱禁止写入用户目录下的 native cache 而启动失败。将 `GRADLE_USER_HOME` 指向 `/private/tmp/army-gradle-home` 后，Gradle 启动并报告 Launcher JVM 为 Java 25。
 - 该检查只证明本机 Gradle 进程可运行在当前 Java 25 环境。尚未证明 CleanroomGradle、Minecraft 1.12.2、Cleanroom 或目标模组可构建、启动或互相兼容。
 - GitHub：本机 `git ls-remote` 和 `curl` 均因 DNS 无法解析 `github.com` 失败。Army 本地仓库配置 SSH origin，提交由用户统一推送。
+- 网络诊断：HTTPS 对 `github.com` 和 `repo.maven.apache.org` 均返回 `Could not resolve host`。直接指定 GitHub IP 后 TCP 连接仍失败。系统代理为空，DNS 配置不可读，ICMP 路由探测被沙箱拒绝。需要执行环境开放出站 DNS/HTTPS，或提供该环境可访问的代理/内部镜像。
 
 官方模板配置快照见 [`docs/COMPATIBILITY.md`](../docs/COMPATIBILITY.md)。模板当前配置 Java 25、Cleanroom 0.7.14-alpha、CleanroomGradle settings plugin 0.22.0 和 Gradle 9.8.1。下一步是在仓库中取得官方模板并锁定其 commit，再以临时 `GRADLE_USER_HOME` 执行依赖解析、构建、客户端和专用服务器运行。
 
