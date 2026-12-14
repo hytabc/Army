@@ -2,7 +2,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 状态 | 【❌】P0-A 技术验证未完成，执行沙箱无法解析外部域名，官方模板和依赖不可达 |
+| 状态 | 【❌】P0-A 客户端图形验收受运行环境限制；服务端启动通过，P0-B 已开始 |
 | 产品依据 | [`../docs/PRD_微型自主军团.md`](../docs/PRD_微型自主军团.md) |
 | 仓库远端 | `git@github.com:hytabc/Army.git` |
 | 计划版本 | 1.0 |
@@ -21,7 +21,7 @@
 
 | 阶段 | 目标 | 交付物 | 进入下一阶段的条件 |
 | --- | --- | --- | --- |
-| 【❌】P0-A 仓库与环境 | 固定工具链并复现 Cleanroom 模组开发环境 | PRD、计划、模板工程、环境记录 | Java 25 构建成功，客户端及专用服务器可启动 |
+| 【❌】P0-A 仓库与环境 | 固定工具链并复现 Cleanroom 模组开发环境 | PRD、计划、模板工程、环境记录 | Java 25 构建成功；客户端图形启动待有显示设备环境验收 |
 | 【❌】P0-B 安全原型 | 注册一个原创物品、实体、建筑核心与方块保护验证 | 最小可加载 Army mod | 生物可生成/保存/重载，保护测试通过 |
 | 【❌】P0-C 服务端骨架 | 建立阵营、单位数据、任务和事务骨架 | 服务端权威领域模块 | 单机与专用服务器状态一致，事务断线恢复 |
 | 【❌】P1-A 基础军团 | 白板士兵、THD 基础职业、指挥与基础寻路 | 可部署主城和可用士兵 | 新玩家基础建城循环可完成 |
@@ -36,14 +36,15 @@
 ### A1 固定运行时和模板【❌】
 
 - 【✅】检查本机 Java 25 可用性并记录发行版及版本。
-- 【❌】获取 Cleanroom 官方 mod template 和对应 CleanroomGradle 版本。
-- 【❌】建立固定依赖版本、wrapper、运行配置和最小模组元数据。
-- 【❌】首次运行 setup/build，记录所有依赖来源与可复现命令。
+- 【✅】获取 Cleanroom 官方 mod template，并记录模板 commit 与 CleanroomGradle 版本。
+- 【✅】建立固定依赖版本、wrapper、运行配置和最小模组元数据。
+- 【✅】首次运行 build，记录依赖来源与可复现命令。
 - 【❌】通过 IDE/命令行启动 Cleanroom 客户端与专用服务器。
-- 【❌】确认本模组无客户端类泄漏到服务端。
+- 【✅】专用服务器日志确认 `Army mod initialized` 和 `Done`；仅验证服务端类加载，不等价于客户端验收。
+- 【❌】确认本模组无客户端类泄漏到服务端完整加载阶段（当前源码静态检索未发现 `net.minecraft.client` 引用，运行时边界仍待验证）。
 - 【❌】验证目标科技/魔法模组的加载状态和版本组合，先记录矩阵，不在这一阶段加入其功能代码。
 
-**验收【❌】**：全新工作副本仅按 README 中命令即可构建；Java 25 客户端和专用服务器启动日志包含模组 ID，退出码正常；锁定依赖和版本文件完整。
+**验收【❌】**：全新工作副本仅按 README 中命令即可构建；Java 25 客户端和专用服务器启动日志包含模组 ID，退出码正常；锁定依赖和版本文件完整。当前构建已通过，服务端验证通过，客户端因 SDL 报错 `No available video device` 未完成。
 
 ### A2 仓库治理【✅】
 
@@ -56,11 +57,12 @@
 
 ## P0-B 安全原型【❌】
 
-1. 【❌】注册 mod metadata、原创主城部署物和一个服务端权威小兵实体。
-2. 【❌】小兵拥有稳定 UUID、最小数据版本和简单待机状态。
-3. 【❌】创建一个仅存于 mod 数据中的建筑实体，验证受击只影响其自身生命值。
-4. 【❌】用小范围测试场景覆盖近战、投射物、范围伤害、火焰、流体、容器和方块实体保护事件。
-5. 【❌】验证客户端断开、区块卸载、世界保存和进程重启后的实体与建筑状态。
+1. 【✅】注册原创物品 Command Seal，作为后续玩家发令与部署原型的占位入口。
+2. 【❌】注册原创主城部署物和一个服务端权威小兵实体。
+3. 【❌】小兵拥有稳定 UUID、最小数据版本和简单待机状态。
+4. 【❌】创建一个仅存于 mod 数据中的建筑实体，验证受击只影响其自身生命值。
+5. 【❌】用小范围测试场景覆盖近战、投射物、范围伤害、火焰、流体、容器和方块实体保护事件。
+6. 【❌】验证客户端断开、区块卸载、世界保存和进程重启后的实体与建筑状态。
 
 **验收【❌】**：普通生存世界底层方块与方块实体快照前后完全一致；单机和专用服务器均能加载；单位死亡和建筑损毁状态唯一提交。
 
@@ -140,21 +142,21 @@
 
 当第二个库存适配器或第二个资源提供者实际出现时，再抽出相应接口。游戏实体和 Forge/Cleanroom 事件不得直接承载战略评估与库存事务逻辑。
 
-## 当前阻塞
+## 工具链与启动验证记录
 
-2026-12-14 执行环境无法解析外部域名，无法从 shell 克隆官方模板或解析构建依赖。网页检索可查阅模板当前配置，但 shell 的 GitHub SSH、GitHub HTTPS 和 Maven Central HTTPS 均在 DNS 阶段失败。macOS `scutil --dns` 返回无 DNS 配置，代理设置为空，路由探测被运行权限拒绝。Java 25 与本地 Gradle 8.14.4 启动检查已完成。该限制由执行沙箱网络策略控制，仓库脚本不能修复，当前也没有可用代理地址。P0-A 模组构建链验证仍受阻，不手写 wrapper 或猜测依赖版本。
+2026-12-14 网络访问恢复后，已克隆并迁入官方模板配置。CleanroomGradle 0.22.0 为 macOS 的 `ca.weblite:java-objc-bridge:1.0.0:natives-osx` classifier 只从 Maven Central 解析，但该 classifier 实际发布在 Mojang libraries 镜像。项目将该镜像限于 `vanillaNatives` 和 `_cleanroomUserdevNatives` 配置，并优先解析，使 Cleanroom userdev 所需的 1.2 版本仍可从 Maven Central 获取。随后 `build` 成功，`runServer` 已越过 native 提取并进入首次启动确认流程。
 
 ### A1 环境核查记录（2026-12-14）
 
 - Java：Azul Zulu OpenJDK `25.0.5.1`，macOS 27.2，Apple Silicon arm64。
 - Gradle：发现本机 Gradle `8.14.4` 分发包。直接使用默认 `GRADLE_USER_HOME` 会因沙箱禁止写入用户目录下的 native cache 而启动失败。将 `GRADLE_USER_HOME` 指向 `/private/tmp/army-gradle-home` 后，Gradle 启动并报告 Launcher JVM 为 Java 25。
-- 该检查只证明本机 Gradle 进程可运行在当前 Java 25 环境。尚未证明 CleanroomGradle、Minecraft 1.12.2、Cleanroom 或目标模组可构建、启动或互相兼容。
-- GitHub：本机 `git ls-remote` 和 `curl` 均因 DNS 无法解析 `github.com` 失败。Army 本地仓库配置 SSH origin，提交由用户统一推送。
-- 网络诊断：HTTPS 对 `github.com` 和 `repo.maven.apache.org` 均返回 `Could not resolve host`。直接指定 GitHub IP 后 TCP 连接仍失败。系统代理为空，DNS 配置不可读，ICMP 路由探测被沙箱拒绝。需要执行环境开放出站 DNS/HTTPS，或提供该环境可访问的代理/内部镜像。
+- 官方模板已检出 commit `1863fbb4267f2318ee5b3c8e137605c8b8c92c37`。Gradle 9.8.1、CleanroomGradle 0.22.0、Cleanroom 0.7.14-alpha 与最小 Army mod 的 `build` 在 Java 25 launcher 下成功。CleanroomGradle 的 `reobfJar` 需要 Java 8 toolchain，本次通过 `-Dorg.gradle.java.installations.paths` 指向 Azul Zulu JDK 8.0.514。
+- 专用服务器在首次运行确认了离线模式与 EULA，随后加载 Forge 14.23.5.2864、Cleanroom 0.7.14-alpha 和 Army。日志出现 `Army mod initialized`、`Preparing level "world"` 和 `Done`。客户端启动到 SDL 视频初始化时因 `No available video device` 退出，故客户端图形验收仍未完成。
+- GitHub 与依赖仓库网络访问已恢复，官方模板克隆和 Gradle 依赖解析均成功。此前的 DNS 故障记录由本次验证结果取代。
 
-官方模板配置快照见 [`docs/COMPATIBILITY.md`](../docs/COMPATIBILITY.md)。模板当前配置 Java 25、Cleanroom 0.7.14-alpha、CleanroomGradle settings plugin 0.22.0 和 Gradle 9.8.1。下一步是在仓库中取得官方模板并锁定其 commit，再以临时 `GRADLE_USER_HOME` 执行依赖解析、构建、客户端和专用服务器运行。
+官方模板配置快照及本地验证命令见 [`docs/COMPATIBILITY.md`](../docs/COMPATIBILITY.md)。`foundation.loadsall=false` 的诊断试验导致 Cleanroom/Forge 的 JEI 代理注入失败，已恢复官方模板要求的 `true`。带 `--args='nogui'` 的一次运行未进入有效启动流程，验收以默认 `runServer` 配置为准。
 
 
 ## 计划状态约定
 
-所有未完成事项和里程碑使用【❌】，只有达到本计划对应验收条件并留下验证记录后才改为【✅】。当前完成项为 A2 仓库治理、Java 25 主机检测及兼容矩阵/变更日志初版。P0-A 的 Cleanroom 模板、构建、客户端与专用服务器验证仍未完成。
+所有未完成事项和里程碑使用【❌】，只有达到本计划对应验收条件并留下验证记录后才改为【✅】。P0-A 的服务端启动和构建已验证，客户端图形验收受运行环境限制而保持未完成。P0-B 已先行建立最小物品注册，并继续逐步完成实体和保护验证。

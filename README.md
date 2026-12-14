@@ -1,17 +1,35 @@
 # Army
 
-Minecraft Java Edition 1.12.2 的微型自主军团 mod。产品需求见 [`docs/PRD_微型自主军团.md`](docs/PRD_微型自主军团.md)，分阶段研发计划见 [`plans/DEVELOPMENT_PLAN.md`](plans/DEVELOPMENT_PLAN.md)。
+Army is a Minecraft 1.12.2 mod for autonomous miniature RTS-style armies.
 
-## 当前状态
+## Requirements
 
-项目处于 P0 技术验证阶段。目标运行时为 Java 25，优先验证 Cleanroom。只有通过运行时、专用服务器、存档和世界保护验证后，才开始大规模游戏逻辑实现。
+- Azul Zulu OpenJDK 25.0.5.1 or another Java 25 distribution
+- Cleanroom 0.7.14-alpha development environment
 
-## 推送到 GitHub
+The build uses the official [Cleanroom mod template](https://github.com/CleanroomMC/CleanroomModTemplate) at commit `1863fbb4267f2318ee5b3c8e137605c8b8c92c37`, with CleanroomGradle 0.22.0 and Gradle 9.8.1.
 
-在网络可访问 GitHub 且本机 Git 凭据已配置后，从仓库目录运行：
+## Build and run
+
+CleanroomGradle runs under Java 25 and uses a Java 8 toolchain for `reobfJar`. Install both JDKs and point Gradle at the Java 8 installation when it is not auto-detected:
+
+```sh
+./gradlew -Dorg.gradle.java.installations.paths="$JAVA8_HOME" build
+./gradlew runClient
+./gradlew runServer
+```
+
+The first invocation downloads the Gradle distribution and Minecraft development dependencies. Use the Gradle wrapper so the configured version is reproducible.
+The first server launch may ask for offline-mode and EULA confirmation. The development run configuration uses offline mode and is intended for local testing.
+
+Product scope is documented in [`docs/PRD_微型自主军团.md`](docs/PRD_微型自主军团.md). The staged implementation plan is in [`plans/DEVELOPMENT_PLAN.md`](plans/DEVELOPMENT_PLAN.md).
+
+## Push to GitHub
+
+After committing local changes and configuring SSH credentials, run:
 
 ```sh
 ./scripts/push.sh
 ```
 
-脚本推送当前分支并设置上游分支，不会自动创建提交，也不会强制覆盖远端历史。需要先提交本地改动。
+The script pushes the current branch to `origin` and sets its upstream. It does not create commits or force-update the remote.
