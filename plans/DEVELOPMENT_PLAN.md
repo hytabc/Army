@@ -2,7 +2,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 状态 | 【❌】P0-A 技术验证未完成，等待获取官方模板依赖 |
+| 状态 | 【❌】P0-A 技术验证未完成，官方模板配置已查阅但 shell 网络无法获取源码/依赖 |
 | 产品依据 | [`../docs/PRD_微型自主军团.md`](../docs/PRD_微型自主军团.md) |
 | 仓库远端 | `git@github.com:hytabc/Army.git` |
 | 计划版本 | 1.0 |
@@ -142,7 +142,7 @@
 
 ## 当前阻塞
 
-2026-12-14 本机解析 GitHub 域名失败，无法从 shell 克隆官方模板或解析构建依赖。Java 25 与本地 Gradle 启动检查已完成。此环境限制导致 P0-A 模组构建链验证暂时受阻，不在未验证 CleanroomGradle 配置时手写猜测版本。
+2026-12-14 本机解析 GitHub 域名失败，无法从 shell 克隆官方模板或解析构建依赖。已通过官方网页查阅模板当前版本配置，但无法取得仓库源码、Gradle 9.8.1 或插件依赖。Java 25 与本地 Gradle 8.14.4 启动检查已完成。P0-A 模组构建链验证仍受网络限制，不手写 wrapper 或猜测依赖版本。
 
 ### A1 环境核查记录（2026-12-14）
 
@@ -151,7 +151,7 @@
 - 该检查只证明本机 Gradle 进程可运行在当前 Java 25 环境。尚未证明 CleanroomGradle、Minecraft 1.12.2、Cleanroom 或目标模组可构建、启动或互相兼容。
 - GitHub：本机 `git ls-remote` 和 `curl` 均因 DNS 无法解析 `github.com` 失败。Army 本地仓库配置 SSH origin，提交由用户统一推送。
 
-下一项可复现检查是在仓库根目录建立官方 Cleanroom 模板工程，然后以临时 `GRADLE_USER_HOME` 执行构建和运行任务。网络或官方模板依赖不可用前，不写未经验证的 CleanroomGradle 插件配置。
+官方模板配置快照见 [`docs/COMPATIBILITY.md`](../docs/COMPATIBILITY.md)。模板当前配置 Java 25、Cleanroom 0.7.14-alpha、CleanroomGradle settings plugin 0.22.0 和 Gradle 9.8.1。下一步是在仓库中取得官方模板并锁定其 commit，再以临时 `GRADLE_USER_HOME` 执行依赖解析、构建、客户端和专用服务器运行。
 
 
 ## 计划状态约定
