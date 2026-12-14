@@ -1,2 +1,11 @@
 item.army.command_seal.name=Command Seal
 item.army.main_core.name=Army Main Core
+message.army.order.accepted=Army accepted the move order.
+message.army.order.denied=You do not have permission to command this unit.
+message.army.order.invalid_target=The move target is outside the permitted world area.
+message.army.order.target_too_far=The move target is too far from the unit.
+message.army.order.unit_missing=The unit is not available in this dimension.
+message.army.status.denied=You do not have permission to inspect this unit.
+message.army.status.received=Army unit status
+message.army.status.details=Unit %s: %.1f/%.1f HP, task %s, dimension %d, target %s
+message.army.unit_selected=Selected unit %s. Sneak and click a destination block to order movement.

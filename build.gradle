@@ -84,6 +84,7 @@ dependencies {
     implementation cleanroom.userdev(cleanroom_version) {
         accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
     }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     if (dependOnHei) {
         implementation 'mezz:jei:4.36.1:dev'
     } else {

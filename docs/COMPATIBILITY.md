@@ -5,7 +5,7 @@
 | 目标 | 版本/环境 | 状态 | 已验证内容 | 待验证内容 |
 | --- | --- | --- | --- | --- |
 | 主机 Java | Azul Zulu OpenJDK 25.0.5.1，macOS arm64 | 【✅】已检测 | `java -version`、`javac -version`；本机 Gradle 8.14.4 可在临时 Gradle 用户目录下启动并报告 Java 25 | Cleanroom、Minecraft 和模组构建/运行 |
-| Cleanroom | Minecraft 1.12.2；Cleanroom 0.7.14-alpha、Java major 25、CleanroomGradle settings plugin 0.22.0、Gradle 9.8.1；官方模板 commit `1863fbb4267f2318ee5b3c8e137605c8b8c92c37` | 【❌】部分验证 | 模板配置已迁入；Gradle 9.8.1 `build` 成功；服务端加载 Army、注册 `army:soldier` 并进入世界；服务端代理边界通过；macOS Mojang natives classifier 镜像已配置 | 客户端图形启动（SDL 无可用视频设备）；游戏内召唤、实体渲染和存档重载 |
+| Cleanroom | Minecraft 1.12.2；Cleanroom 0.7.14-alpha、Java major 25、CleanroomGradle settings plugin 0.22.0、Gradle 9.8.1；官方模板 commit `1863fbb4267f2318ee5b3c8e137605c8b8c92c37` | 【❌】部分验证 | 模板配置已迁入；Gradle 9.8.1 `build` 与 5 项 ArmyWorldData 测试成功；服务端加载 Army、注册 `army:soldier`、`army:building`、`army:main_core` 和网络消息并进入世界；服务端代理边界通过；macOS Mojang natives classifier 镜像已配置 | 客户端图形启动（SDL 无可用视频设备）；游戏内放置、实体渲染、网络命令和存档重载 |
 | Forge 1.12.2 | 目标兼容层 | 【❌】未验证 | 尚无项目代码 | 本模组和目标模组的加载组合 |
 | Immersive Engineering | 1.12.2 目标版本待锁定 | 【❌】未验证 | 仅列入产品规划 | 具体文件版本、物品标签、API、世界保护 |
 | Ender IO | 1.12.2 目标版本待锁定 | 【❌】未验证 | 仅列入产品规划 | 具体文件版本、能源 API、NBT 和世界保护 |
@@ -36,5 +36,6 @@
 - 结果：`BUILD SUCCESSFUL`。Launcher JVM 为 Azul Zulu OpenJDK 25.0.5.1，`reobfJar` 使用 Azul Zulu JDK 8.0.514。
 - 默认 `runServer` 首次启动确认离线模式与 Minecraft EULA 后启动成功，加载日志包含 `Army mod initialized` 和 `Done`。开发实例 `server.properties` 为 `online-mode=false`，不得用于公开服务器。
 - 2026-12-14 原型验证：`build` 成功；`runServer` 日志包含 `Registered entity army:soldier` 和 `Done`。服务端代理加载正常。控制台出现 Foundation/JLine `LinkageError`，但服务器继续完成模组加载并进入世界。尚未通过玩家客户端验证召唤、渲染或保存重载。
+- 2026-12-14 P0 验证：`build` 成功，5 项 `ArmyWorldDataTest` 全部通过；`runServer` 日志包含新物品、建筑和士兵注册记录，并进入 `Done`。启动仍出现 Foundation/JLine `LinkageError`，与本次启动时一致。尚未通过玩家客户端验证放置、寻路、网络权限或世界重载。
 - `runClient` 已运行至 SDL 视频初始化，随后因 `SDL_InitSubSystem failed: No available video device` 退出。崩溃报告位于忽略目录 `run/client/crash-reports/crash-2026-12-14_15.19.06-client.txt`。
 - 将 `foundation.loadsall` 改为 `false` 的试验造成 Forge `SidedProxy` 注入异常，已恢复模板默认值 `true`。该试验说明不能据此判断客户端类泄漏。

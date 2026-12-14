@@ -5,6 +5,9 @@
 
 package com.hytabc.army.entity;
 
+import java.util.UUID;
+
+import com.hytabc.army.data.ArmyWorldData;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIWatchClosest;
@@ -12,15 +15,20 @@ import net.minecraft.entity.ai.EntityAILookIdle;
 import net.minecraft.entity.ai.EntityAISwimming;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.math.BlockPos;
 
 public class ArmySoldier extends EntityCreature {
 
     private static final int ARMY_SCHEMA = 1;
     private String armyState = "IDLE";
+    private UUID ownerId;
+    private UUID factionId;
+    private UUID issuedMoveTaskId;
 
     public ArmySoldier(net.minecraft.world.World world) {
         super(world);
         setSize(0.45F, 0.9F);
+        setHealth(getMaxHealth());
     }
 
     @Override
@@ -42,11 +50,47 @@ public class ArmySoldier extends EntityCreature {
         return false;
     }
 
+    public void setArmyOwnership(UUID ownerId, UUID factionId) {
+        this.ownerId = ownerId;
+        this.factionId = factionId;
+    }
+
+    @Override
+    public void onUpdate() {
+        super.onUpdate();
+        if (world.isRemote || factionId == null || isDead) {
+            return;
+        }
+
+        ArmyWorldData.TaskSnapshot task = ArmyWorldData.get(world).getTask(getUniqueID());
+        if (task == null || !task.isActive || !task.isMove || task.dimension != dimension) {
+            return;
+        }
+
+        if (getDistanceSq(task.target) <= 2.25D) {
+            ArmyWorldData.get(world).completeTask(getUniqueID());
+            issuedMoveTaskId = null;
+            return;
+        }
+
+        if (!task.id.equals(issuedMoveTaskId)) {
+            issuedMoveTaskId = task.id;
+            getNavigator().tryMoveToXYZ(task.target.getX() + 0.5D,
+                task.target.getY(), task.target.getZ() + 0.5D, 1.0D);
+        }
+    }
+
     @Override
     public void writeEntityToNBT(NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
         compound.setInteger("ArmySchema", ARMY_SCHEMA);
         compound.setString("ArmyState", armyState);
+        if (ownerId != null) {
+            compound.setUniqueId("ArmyOwner", ownerId);
+        }
+        if (factionId != null) {
+            compound.setUniqueId("ArmyFaction", factionId);
+        }
     }
 
     @Override
@@ -56,5 +100,11 @@ public class ArmySoldier extends EntityCreature {
         armyState = schema == ARMY_SCHEMA && compound.hasKey("ArmyState")
             ? compound.getString("ArmyState")
             : "IDLE";
+        ownerId = schema == ARMY_SCHEMA && compound.hasUniqueId("ArmyOwner")
+            ? compound.getUniqueId("ArmyOwner")
+            : null;
+        factionId = schema == ARMY_SCHEMA && compound.hasUniqueId("ArmyFaction")
+            ? compound.getUniqueId("ArmyFaction")
+            : null;
     }
 }

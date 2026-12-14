@@ -6,6 +6,7 @@
 package com.hytabc.army.item;
 
 import com.hytabc.army.entity.ArmyBuilding;
+import com.hytabc.army.data.ArmyWorldData;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -37,7 +38,6 @@ public class MainCoreItem extends Item {
         ArmyBuilding building = new ArmyBuilding(world);
         building.setPosition(placementPos.getX() + 0.5D, placementPos.getY(),
             placementPos.getZ() + 0.5D);
-        building.setOwnerId(player.getUniqueID());
         if (!world.getCollisionBoxes(building, building.getEntityBoundingBox()).isEmpty()
                 || !world.checkNoEntityCollision(building.getEntityBoundingBox())) {
             return EnumActionResult.FAIL;
@@ -45,6 +45,9 @@ public class MainCoreItem extends Item {
         if (!world.spawnEntity(building)) {
             return EnumActionResult.FAIL;
         }
+
+        building.setOwnerId(player.getUniqueID());
+        building.setFactionId(ArmyWorldData.get(world).getOrCreateFaction(player.getUniqueID()));
 
         if (!player.isCreative()) {
             stack.shrink(1);

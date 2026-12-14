@@ -9,6 +9,7 @@ import com.hytabc.army.entity.ArmySoldier;
 import com.hytabc.army.entity.ArmyBuilding;
 import com.hytabc.army.item.CommandSealItem;
 import com.hytabc.army.item.MainCoreItem;
+import com.hytabc.army.network.ArmyNetwork;
 import com.hytabc.army.proxy.CommonProxy;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -48,6 +49,7 @@ public final class ArmyMod {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        ArmyNetwork.registerMessages();
         proxy.preInit();
         LOGGER.info("Army mod initialized");
     }

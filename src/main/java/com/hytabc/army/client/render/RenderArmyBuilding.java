@@ -30,8 +30,8 @@ public class RenderArmyBuilding extends RenderLiving<ArmyBuilding> {
         private final ModelRenderer core;
 
         private CoreModel() {
-            textureWidth = 64;
-            textureHeight = 32;
+            textureWidth = 128;
+            textureHeight = 128;
             core = new ModelRenderer(this, 0, 0);
             core.addBox(-12.0F, -12.0F, -12.0F, 24, 24, 24);
             core.setRotationPoint(0.0F, 12.0F, 0.0F);

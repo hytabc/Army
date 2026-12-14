@@ -19,10 +19,12 @@ public class ArmyBuilding extends EntityCreature {
 
     private String buildingType = TYPE_CORE;
     private UUID ownerId;
+    private UUID factionId;
 
     public ArmyBuilding(World world) {
         super(world);
         setSize(1.5F, 1.5F);
+        setHealth(getMaxHealth());
     }
 
     @Override
@@ -55,6 +57,10 @@ public class ArmyBuilding extends EntityCreature {
         return ownerId;
     }
 
+    public void setFactionId(UUID factionId) {
+        this.factionId = factionId;
+    }
+
     @Override
     public void writeEntityToNBT(NBTTagCompound compound) {
         super.writeEntityToNBT(compound);
@@ -62,6 +68,9 @@ public class ArmyBuilding extends EntityCreature {
         compound.setString("ArmyBuildingType", buildingType);
         if (ownerId != null) {
             compound.setUniqueId("ArmyOwner", ownerId);
+        }
+        if (factionId != null) {
+            compound.setUniqueId("ArmyFaction", factionId);
         }
     }
 
@@ -74,6 +83,9 @@ public class ArmyBuilding extends EntityCreature {
             : TYPE_CORE;
         ownerId = schema == ARMY_SCHEMA && compound.hasUniqueId("ArmyOwner")
             ? compound.getUniqueId("ArmyOwner")
+            : null;
+        factionId = schema == ARMY_SCHEMA && compound.hasUniqueId("ArmyFaction")
+            ? compound.getUniqueId("ArmyFaction")
             : null;
     }
 }

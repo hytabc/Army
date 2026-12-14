@@ -38,6 +38,7 @@ Army 是面向 Minecraft 1.12.2 的微型 RTS 自主军团模组。玩家建立�
 - 已迁入 Cleanroom 官方开发模板并固定工具链。Java 25 下 `build` 已通过，Cleanroom 专用服务端已启动到 `Done`。
 - 已注册 Command Seal，注册 `army:soldier` 待机士兵，完成指挥印记方块右键召唤代码、基础属性、待机行为和 Army schema/state NBT 读写。
 - 已注册 `army:main_core` 部署物与 `army:building` 核心实体原型，具备 600 点实体生命值、服务端归属 UUID、schema NBT 和独立客户端渲染器。部署代码只生成实体，不写入世界方块。
-- 服务端成功加载公共代理并注册士兵、建筑和部署物，`build` 与 `runServer` 已通过至 `Done`。指挥印记及主城的游戏内放置、客户端显示、受击、NBT 跨重启恢复尚未验证，完整世界方块保护验证未完成。
+- P0-C 已有世界级 `ArmyWorldData` 阵营/权限/归属、待机与移动任务、资源预留事务、状态/命令网络消息和 schema 初始化。Command Seal 可选择士兵并在潜行点击方块时下达移动命令。5 项自动化测试覆盖并发预留、事务转换、越权拒绝、NBT 往返和 schema 初始化。
+- 服务端成功加载公共代理并注册士兵、建筑和部署物，`build`（含测试）与 `runServer` 已通过至 `Done`。指挥印记及主城的游戏内放置、客户端显示、受击、网络权限、实体移动、NBT 跨重启恢复尚未验证，完整世界方块保护验证未完成。
 - 客户端图形启动在 SDL 阶段失败，报错为 `No available video device`。用户允许安装 SDL 环境；XQuartz 安装需要管理员密码，目前未安装。
 - 最近一次已推送功能提交为 `54865d4 feat: 添加待机士兵召唤`；后续本地提交按常规流程由用户统一运行 `scripts/push.sh` 推送。
