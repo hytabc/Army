@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+run/
+logs/
+*.log
+.idea/
+.vscode/
+.DS_Store
+hs_err_pid*
+replay_pid*
