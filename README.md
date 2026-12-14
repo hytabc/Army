@@ -23,6 +23,7 @@ The first invocation downloads the Gradle distribution and Minecraft development
 The first server launch may ask for offline-mode and EULA confirmation. The development run configuration uses offline mode and is intended for local testing.
 
 Product scope is documented in [`docs/PRD_微型自主军团.md`](docs/PRD_微型自主军团.md). The staged implementation plan is in [`plans/DEVELOPMENT_PLAN.md`](plans/DEVELOPMENT_PLAN.md).
+Project requirements and repository-specific agent instructions are summarized in [`Agent.md`](Agent.md).
 
 ## Push to GitHub
 
