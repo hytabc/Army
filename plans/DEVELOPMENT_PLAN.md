@@ -4,7 +4,7 @@
 | --- | --- |
 | 状态 | P0 技术验证进行中 |
 | 产品依据 | [`../docs/PRD_微型自主军团.md`](../docs/PRD_微型自主军团.md) |
-| 仓库远端 | `https://github.com/hytabc/Army.git` |
+| 仓库远端 | `git@github.com:hytabc/Army.git` |
 | 计划版本 | 1.0 |
 
 ## 执行原则
