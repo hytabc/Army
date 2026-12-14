@@ -23,9 +23,21 @@ public class CommandSealItem extends Item {
         ItemStack stack = player.getHeldItem(hand);
         if (!world.isRemote) {
             BlockPos spawnPos = pos.offset(facing);
+            if (!player.canPlayerEdit(spawnPos, facing, stack)) {
+                return EnumActionResult.FAIL;
+            }
+
             ArmySoldier soldier = new ArmySoldier(world);
             soldier.setPosition(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D);
-            if (world.spawnEntity(soldier) && !player.isCreative()) {
+            if (!world.getCollisionBoxes(soldier, soldier.getEntityBoundingBox()).isEmpty()
+                    || !world.checkNoEntityCollision(soldier.getEntityBoundingBox())) {
+                return EnumActionResult.FAIL;
+            }
+
+            if (!world.spawnEntity(soldier)) {
+                return EnumActionResult.FAIL;
+            }
+            if (!player.isCreative()) {
                 stack.shrink(1);
             }
         }
